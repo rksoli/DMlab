@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: fx_risk
+      POSTGRES_USER: fx_admin
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-fx_admin_dev}"
+      INGESTION_DB_PASSWORD: "${INGESTION_DB_PASSWORD:-ingestion_dev}"
+      ANALYTICS_DB_PASSWORD: "${ANALYTICS_DB_PASSWORD:-analytics_dev}"
+      API_DB_PASSWORD: "${API_DB_PASSWORD:-api_dev}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: ingestion/Dockerfile
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: fx_risk
+      PGUSER: ingestion_user
+      PGPASSWORD: "${INGESTION_DB_PASSWORD:-ingestion_dev}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  analytics:
+    build:
+      context: .
+      dockerfile: analytics/Dockerfile
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: fx_risk
+      PGUSER: analytics_user
+      PGPASSWORD: "${ANALYTICS_DB_PASSWORD:-analytics_dev}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ingestion:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: fx_risk
+      PGUSER: api_user
+      PGPASSWORD: "${API_DB_PASSWORD:-api_dev}"
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      analytics:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

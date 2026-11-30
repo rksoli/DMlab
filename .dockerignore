@@ -1,0 +1,11 @@
+.git
+.idea
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+.pytest_cache
+AGENTS.md
+plan.md
+tasks

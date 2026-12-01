@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102922">
+    <title>FX Risk Dashboard</title>
+    <link rel="stylesheet" href="/dashboard/assets/dashboard.css">
+    <script src="/dashboard/assets/dashboard.js" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="page-width masthead-inner">
+            <h1>FX Risk Dashboard</h1>
+            <a href="/docs">API documentation <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+
+    <main class="page-width">
+        <noscript><p class="noscript">Enable JavaScript to load FX risk results.</p></noscript>
+
+        <section class="exposure" id="exposure" aria-labelledby="exposure-heading">
+            <div class="exposure-heading section-heading">
+                <div>
+                    <h2 id="exposure-heading">Open invoice exposure</h2>
+                    <p class="snapshot">Valuation date <time id="valuation-date">—</time></p>
+                </div>
+                <label class="field" for="currency">Exposure currency
+                    <select id="currency" disabled><option value="">All currencies</option></select>
+                </label>
+            </div>
+            <p class="result-status" role="status">Loading exposure…</p>
+            <dl class="metrics" data-result hidden>
+                <div>
+                    <dt>Current value</dt>
+                    <dd id="current-value"></dd>
+                </div>
+                <div>
+                    <dt>FX loss</dt>
+                    <dd id="total-loss"></dd>
+                </div>
+                <div>
+                    <dt>Open invoices</dt>
+                    <dd id="invoice-count"></dd>
+                </div>
+            </dl>
+            <p class="exposure-note">A positive FX loss means a higher cost in HUF.</p>
+        </section>
+
+        <div class="analysis-grid">
+            <section class="panel" id="ranking" aria-labelledby="ranking-heading">
+                <div class="section-heading">
+                    <h2 id="ranking-heading">FX loss ranking</h2>
+                    <label class="field" for="grouping">Group by
+                        <select id="grouping" disabled>
+                            <option value="currency">Currency</option>
+                            <option value="supplier">Supplier</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="result-status" role="status">Loading FX loss ranking…</p>
+                <div class="table-scroll" data-result hidden>
+                    <table aria-labelledby="ranking-heading">
+                        <thead><tr><th scope="col" id="rank-group">Currency</th><th scope="col" class="numeric">FX loss (HUF)</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="movements" aria-labelledby="movements-heading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="movements-heading">Five-day FX movements</h2>
+                        <p>Five trading days · HUF per unit of foreign currency</p>
+                    </div>
+                </div>
+                <p class="result-status" role="status">Loading currency movements…</p>
+                <div class="table-scroll" data-result hidden>
+                    <table aria-labelledby="movements-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Currency</th>
+                                <th scope="col">Reference date</th>
+                                <th scope="col" class="numeric">Reference rate</th>
+                                <th scope="col" class="numeric">Valuation rate</th>
+                                <th scope="col" class="numeric">Change</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel payments" id="payments" aria-labelledby="payments-heading">
+            <div class="section-heading">
+                <div>
+                    <h2 id="payments-heading">Open payments</h2>
+                    <p id="payment-period">Upcoming windows start on the valuation date.</p>
+                </div>
+                <fieldset class="periods" id="payment-views" disabled>
+                    <legend class="visually-hidden">Payment view</legend>
+                    <button type="button" value="7" aria-pressed="false">7 days</button>
+                    <button type="button" value="14" aria-pressed="false">14 days</button>
+                    <button type="button" value="30" aria-pressed="true">30 days</button>
+                    <button type="button" value="overdue" aria-pressed="false">Overdue</button>
+                </fieldset>
+            </div>
+            <p class="result-status" role="status">Loading payments…</p>
+            <div class="table-scroll" data-result hidden>
+                <table aria-labelledby="payments-heading">
+                    <thead>
+                        <tr>
+                            <th scope="col">Due date</th>
+                            <th scope="col">Supplier</th>
+                            <th scope="col">Currency</th>
+                            <th scope="col" class="numeric">Current value (HUF)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

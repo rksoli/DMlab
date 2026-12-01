@@ -1,10 +1,13 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Annotated
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg.rows import DictRow, dict_row
 
 from . import models, queries
@@ -19,6 +22,14 @@ app = FastAPI(
         404: {"model": models.ValuationNotFound, "description": "No published snapshot for the valuation date."},
     },
 )
+
+dashboard_dir = Path(__file__).with_name("dashboard")
+app.mount("/dashboard/assets", StaticFiles(directory=dashboard_dir / "assets"), name="dashboard-assets")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def get_dashboard() -> FileResponse:
+    return FileResponse(dashboard_dir / "index.html", media_type="text/html")
 
 
 @dataclass(frozen=True)
